@@ -47,7 +47,7 @@ services:
       - ./tsconfig.build.json:/app/tsconfig.build.json
       - ./nest-cli.json:/app/nest-cli.json
       - api_node_modules:/app/node_modules
-
+      - ./knowledge:/app/knowledge
 volumes:
   postgres_data:
   api_node_modules:
