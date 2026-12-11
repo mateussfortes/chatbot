@@ -3,6 +3,9 @@ import { ChatbotService } from '../chatbot/chatbot.service';
 import { UserService } from '../user/user.service';
 import { WebhookDto } from './dto/webhook.dto';
 
+/** +55, two-digit DDD, then an 8-digit landline or 9-digit mobile number. */
+const BRAZIL_PHONE_PATTERN = /^\+55\d{2}\d{8,9}$/;
+
 @Injectable()
 export class WebhookService {
   constructor(
@@ -11,8 +14,12 @@ export class WebhookService {
   ) {}
 
   async handle(payload: WebhookDto) {
-    if (typeof payload.from !== 'string' || payload.from.trim().length === 0) {
-      throw new BadRequestException('from must be a non-empty string');
+    const from = typeof payload.from === 'string' ? payload.from.trim() : '';
+
+    if (!BRAZIL_PHONE_PATTERN.test(from)) {
+      throw new BadRequestException(
+        'from must match +55 followed by DDD and number, for example +5551996403930',
+      );
     }
 
     if (
@@ -22,10 +29,10 @@ export class WebhookService {
       throw new BadRequestException('message must be a non-empty string');
     }
 
-    let user = await this.userService.findByPhone(payload.from);
+    let user = await this.userService.findByPhone(from);
 
     if (!user) {
-      user = await this.userService.create(payload.from);
+      user = await this.userService.create(from);
     }
 
     const response = await this.chatbotService.process(user, payload.message);
